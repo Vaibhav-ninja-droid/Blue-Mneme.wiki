@@ -33,14 +33,28 @@ The motivation for this project is to reduce incorrect waste disposal by giving 
 **Contribution Justification:**  
 
 # 2. Deliverables and KPIs
+## Deliverable 1 - Real Time Feedback
+## Deliverable 2 - Wireless Communication
+## Deliverable 3 - Dashboard Visualisation
+## Deliverable 4 - Zephyr RTOS Integration
+## Deliverable 5 - tbd
 
-# 3. Block Diagrams
+# 3. Diagrams
+## Block Diagram of the System
+## Flow Chart of Software Implementation
+## Message Protocol Diagram
 
 # 4. DIKW Pyramid Abstraction
+## Data
+## Information
+## Knowledge
+## Wisdom
 
 # 5. System Integration
 
 # 6. Wireless Network Communications
 
 # 7. Zephyr RTOS Advanced Libraries
+
+# 8. Task Allocation Timeline
 

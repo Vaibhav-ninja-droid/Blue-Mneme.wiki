@@ -1,4 +1,4 @@
-Group Name: Blue Mneme
-Members: Vaibhav Rana and Zach Adams
+# Group Name: Blue Mneme
+# Members: Vaibhav Rana and Zach Adams
 
-###Project Description
+### Project Description

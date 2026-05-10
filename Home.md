@@ -22,22 +22,16 @@ The motivation for this project is to reduce incorrect waste disposal by giving 
 # 1. Team Members and Roles
 
 ## Vaibhav Rana
-**Role:** Embedded software, wireless communication, and system integration.
+**Role:**
 
 **Contribution Justification:**  
-Vaibhav will be responsible for implementing the embedded software structure, integrating Zephyr RTOS features, and ensuring communication between the camera node, base node, and dashboard. This includes helping define the message protocol, managing sensor data flow, and contributing to system testing and debugging.
+
 
 ## Zach Adams
-**Role:** Camera module integration, image capture, and classification pipeline.
+**Role:**
 
 **Contribution Justification:**  
-Zach will focus on integrating the ESP32-CAM or Arducam module and designing the image capture process. He will contribute to the image classification workflow, including determining how captured images are processed and how classification results are generated or transmitted.
 
-## Third Team Member
-**Role:** Dashboard, actuator control, and project documentation.
-
-**Contribution Justification:**  
-The third team member will assist with visualising classification results, implementing actuator feedback, and maintaining the project wiki. This includes developing the dashboard or PC/mobile visualisation and helping document progress, diagrams, KPIs, and testing outcomes.
 
 ---
 

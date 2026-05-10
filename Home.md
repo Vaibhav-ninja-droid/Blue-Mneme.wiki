@@ -33,11 +33,21 @@ The motivation for this project is to reduce incorrect waste disposal by giving 
 **Contribution Justification:**  
 
 # 2. Deliverables and KPIs
-## Deliverable 1 - Real Time Feedback
-## Deliverable 2 - Wireless Communication
-## Deliverable 3 - Dashboard Visualisation
-## Deliverable 4 - Zephyr RTOS Integration
-## Deliverable 5 - tbd
+## Deliverable 1 - Real Time Gesture Detection
+**KPI**
+- >=85% Gesture recognition accuracy
+## Deliverable 2 - Low Latency Audio Control
+**KPI**
+- <200ms Response delay
+## Deliverable 3 - Wireless Communication
+**KPI**
+- >=95% Packet success rate
+## Deliverable 4 - Dashboard Visualisation
+**KPI**
+- Updates within 1 second
+## Deliverable 5 - Stable Zephyr RTOS Multitasking
+**KPI**
+- 30+ minutes stable runtime
 
 # 3. Diagrams
 ## Block Diagram of the System
@@ -46,9 +56,22 @@ The motivation for this project is to reduce incorrect waste disposal by giving 
 
 # 4. DIKW Pyramid Abstraction
 ## Data
+- Raw camera image frames
+- Hand position coordinates
+- Motion tracking data
+- Gesture timing information
 ## Information
+- Classified gesture type
+- DIrection and speed of movement
+- Audio control commands generated from gestures
 ## Knowledge
+- Mapping gestures to musical/audio functions
+- Identifying repeated user interaction patterns
+- Understanding how gestures affect sound manipulation
 ## Wisdom
+- Enables natural and expressive musical interaction
+- Demonstrates how embedded vision systems can replace traditional hardware controls
+- Encourages intuitive performance based human computer interaction
 
 # 5. System Integration
 

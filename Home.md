@@ -32,3 +32,15 @@ The motivation for this project is to reduce incorrect waste disposal by giving 
 
 **Contribution Justification:**  
 
+# 2. Deliverables and KPIs
+
+# 3. Block Diagrams
+
+# 4. DIKW Pyramid Abstraction
+
+# 5. System Integration
+
+# 6. Wireless Network Communications
+
+# 7. Zephyr RTOS Advanced Libraries
+

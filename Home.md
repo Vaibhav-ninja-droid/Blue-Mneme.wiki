@@ -47,7 +47,7 @@ The motivation for this project is to explore embedded real-time vision systems,
 ## Deliverable 1 - Real-Time Gesture Detection
 The system must reliably detect and classify at least 5 distinct hand gestures from live camera input.
 
-**KPI:** $ \geq $ 85% gesture recognition accuracy accross all 5 gesture classes under normal indoor lighting conditions.
+**KPI:** &ge;85% gesture recognition accuracy accross all 5 gesture classes under normal indoor lighting conditions.
 
 ## Deliverable 2 - Low Latency Audio Control
 Detected gestures must translate to audible audio changes with minimal perceptible delay.
@@ -57,7 +57,7 @@ Detected gestures must translate to audible audio changes with minimal perceptib
 ## Deliverable 3 - Reliable BLE Wireless Communication
 The camera node must transmit gesture command packets to the base node over BLE without significant loss.
 
-**KPI:** $ \geq $ packet delivery success rate under standard indoor operating range (~5 metres).
+**KPI:** &ge;95% packet delivery success rate under standard indoor operating range (~5 metres).
 
 ## Deliverable 4 - Dashboard Visualisation
 A web dashboard must display the current gesture state and real-time audio waveform (pre and post effect).

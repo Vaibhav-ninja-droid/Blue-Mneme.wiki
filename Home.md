@@ -14,16 +14,19 @@ A) Camera Topics
 
 Blue-Mneme is a smart embedded gesture recognition system that uses a camera module to detect hand gestures and manipulate audio output in real time, inspired by the gesture-controlled performance style used by Imogen Heap and the Mi.Mu gloves project.
 
-The system uses a camera module such as an ESP32-CAM or Arducam connected to a Seeed Studio XIAO nRF52840 platform running Zephyr RTOS. Hand gestures are captured and processed using lightweight image-processing or machine-learning algorithms. Detected gestures are mapped to audio effects such as:
+The system uses a camera module such as an ESP32-CAM or Arducam connected to a Seeed Studio XIAO nRF52840 platform running Zephyr RTOS. Hand gestures are captured and processed using lightweight image-processing or machine-learning algorithms. 
+
+Detected gestures are mapped to audio effects such as:
 - Volume adjustment
 - Pitch shifting
 - Filter modulation
 - Playback control
 - Audio distortion/reverb effects
 
-The processed gesture data is transmitted wirelessly to a base node or audio-processing node, which applies the audio modifications through a speaker or connected audio system. A dashboard visualises gesture activity and audio parameter changes in real time.
+Gesture command packets are transmitted wirelessly via BLE NUS from the camera node to the base node, which applies audio modifications through a connected speaker. Gesture and audio state data is forwarded from the base node to a PC over USB serial, where a Python bridge publishes it to Tago.io via MQTT for real-time cloud dashboard visualisation.
 
-The motivation for this project is to explore embedded real-time vision systems, wireless communication, and human-computer interaction through expressive gesture-based audio control.
+The motivation for this project is to explore embedded real-time vision systems, BLE wireless communication, and human-computer interaction through expressive gesture-based audio control.
+
 
 ---
 
@@ -87,8 +90,6 @@ flowchart LR
 ```
 
 ## Top Level Software Flow Chart
-
-**Examples below**
 
 **Camera Node**
 
@@ -172,8 +173,8 @@ sequenceDiagram
 ## Camera / Vision Sensor
 
 **Sensor:** ESP32-CAM or Arducam connected to XIAO nRF52840 via SPI/I2C  
-**Data Type:** RGB image frames at 15–30 fps, scaled to 320×240 for processing efficiency  
-**Integration:** The camera module captures frames continuously. Frames are passed to the MediaPipe Hands landmark pipeline, which outputs 21 (x, y) keypoint coordinates. A rule-based classifier then maps keypoint geometry (e.g. finger extension ratios, wrist angle) to one of 5 gesture classes. Classification runs on a companion processor (ESP32 or PC-side) due to compute constraints of the nRF52840.
+**Data Type:** RGB image frames at 15–25 fps
+**Integration:** The camera module captures frames continuously and passes them to the XIAO nRF52840 camera node for on-device processing. The camera node runs a lightweight computer vision pipeline that extracts key geometric features from each frame, such as finger positions, extension ratios, and hand shape. A rule-based classifier maps these features to one of 5 gesture classes. The resulting gesture command is packaged into a BLE NUS packet and transmitted to the base node, which applies the corresponding audio effect.
 
 ## Audio Actuator
 
@@ -183,9 +184,9 @@ sequenceDiagram
 
 ## Web Dashboard
 
-**Interface:** Browser-based dashboard served locally (Node.js or Python Flask)  
-**Data:** Receives gesture events and audio parameter values via WebSocket or MQTT  
-**Integration:** The base node publishes gesture events and audio state to a local MQTT broker. The dashboard subscribes to these topics and renders: current gesture label, real-time audio waveform (pre- and post-effect), and historical gesture activity.
+**Interface:** Tago.io cloud dashboard  
+**Data:** Receives gesture events and audio parameter values via MQTT, published by a Python bridge running on a PC  
+**Integration:** The base node forwards gesture and audio state data to the PC over USB serial. A Python script on the PC reads this data and publishes it to the Tago.io MQTT broker over Wi-Fi. The Tago.io dashboard renders the current gesture label, audio parameter values, and historical gesture activity using Tago.io widgets.
 
 ---
 # Algorithms Used
@@ -262,6 +263,8 @@ The system uses a **star topology** with two nodes:
 | **Zephyr PWM API (`zephyr/drivers/pwm.h`)** | PWM-based audio signal generation on the base node for speaker output, allowing software-controlled frequency and duty cycle manipulation for audio effects |
 | **Zephyr SPI/I2C API** | Camera module interface for frame data transfer from the Arducam/ESP32-CAM to the nRF52840 |
 | **Zephyr MQTT client (`zephyr/net/mqtt.h`)** | Used on the base node to publish gesture event and audio parameter data to the Tago.io MQTT broker over Wi-Fi, enabling real-time cloud dashboard updates |
+| **Zephyr BLE NUS (`bluetooth/services/nus.h`)** | Nordic UART Service used as the communication channel between camera node (peripheral, NUS TX) and base node (central, NUS RX) — provides a reliable byte-stream interface over BLE without needing a custom GATT profile |
+
 
 ---
 

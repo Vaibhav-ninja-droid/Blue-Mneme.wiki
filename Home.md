@@ -47,7 +47,7 @@ The motivation for this project is to explore embedded real-time vision systems,
 ## Deliverable 1 - Real-Time Gesture Detection
 The system must reliably detect and classify at least 5 distinct hand gestures from live camera input.
 
-**KPI:** &ge;85% gesture recognition accuracy accross all 5 gesture classes under normal indoor lighting conditions.
+**KPI:** &ge;85% gesture recognition accuracy across all 5 gesture classes under normal indoor lighting conditions.
 
 ## Deliverable 2 - Low Latency Audio Control
 Detected gestures must translate to audible audio changes with minimal perceptible delay.
@@ -150,7 +150,7 @@ sequenceDiagram
 
 ## Information
 - Classified gesture type
-- DIrection and speed of movement
+- Direction and speed of movement
 - Audio control commands derived from gestures
 - Packet delivery statistics (success rate, latency)
 

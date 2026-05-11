@@ -11,11 +11,18 @@ A) Camera Topics
 
 ## Project Overview
 
-Blue-Mneme is a smart embedded waste classification system that uses a camera module to identify discarded items and assist users in sorting waste correctly. The system uses an ESP32-CAM or Arducam to capture an image of an item placed in front of the device. The image is processed to classify the item into waste categories such as paper, plastic, organic waste, or general waste.
+Blue-Mneme is a smart embedded gesture recognition system that uses a camera module to detect hand gestures and manipulate audio output in real time, inspired by the gesture-controlled performance style used by Imogen Heap and the Mi.Mu gloves project.
 
-After classification, the system provides feedback through an actuator, such as a servo motor, LED indicator, buzzer, or display. The system also sends classification results wirelessly to a base node or dashboard, where waste trends can be visualised over time.
+The system uses a camera module such as an ESP32-CAM or Arducam connected to a Seeed Studio XIAO nRF52840 platform running Zephyr RTOS. Hand gestures are captured and processed using lightweight image-processing or machine-learning algorithms. Detected gestures are mapped to audio effects such as:
+- Volume adjustment
+- Pitch shifting
+- Filter modulation
+- Playback control
+- Audio distortion/reverb effects
 
-The motivation for this project is to reduce incorrect waste disposal by giving immediate feedback to users. Incorrect sorting can contaminate recycling streams and reduce the efficiency of waste management systems. Blue-Mneme aims to provide a low-cost embedded solution that combines camera sensing, wireless communication, Zephyr RTOS, and basic image classification.
+The processed gesture data is transmitted wirelessly to a base node or audio-processing node, which applies the audio modifications through a speaker or connected audio system. A dashboard visualises gesture activity and audio parameter changes in real time.
+
+The motivation for this project is to explore embedded real-time vision systems, wireless communication, and human-computer interaction through expressive gesture-based audio control.
 
 ---
 

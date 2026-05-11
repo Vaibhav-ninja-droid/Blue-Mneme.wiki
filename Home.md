@@ -27,7 +27,7 @@ The motivation for this project is to explore embedded real-time vision systems,
 
 ---
 
-# 1. Team Members and Roles
+# Team Members and Roles
 
 ## Vaibhav Rana
 **Role:**
@@ -42,7 +42,7 @@ The motivation for this project is to explore embedded real-time vision systems,
 
 ---
 
-# 2. Deliverables and KPIs
+# Deliverables and KPIs
 
 ## Deliverable 1 - Real-Time Gesture Detection
 The system must reliably detect and classify at least 5 distinct hand gestures from live camera input.
@@ -69,7 +69,7 @@ The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) witho
 
 **KPI:** System maintains stable operation for a minimum of 30 continuous minutes during a live demo scenario.
 
-# 3. System Architecture
+# System Architecture
 
 ## Block Diagram of the System
 
@@ -93,7 +93,7 @@ The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) witho
 
 ---
 
-# 4. DIKW Pyramid Abstraction
+# DIKW Pyramid Abstraction
 
 ## Data
 - Raw camera image frames (15-25fps)
@@ -120,7 +120,7 @@ The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) witho
 
 ---
 
-# 5. System Integration
+# System Integration
 
 ## Camera / Vision Sensor
 
@@ -142,7 +142,7 @@ The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) witho
 
 ---
 
-# 6. Wireless Network Communications
+# Wireless Network Communications
 
 ## Network Topology
 
@@ -155,7 +155,7 @@ The system uses a **star topology** with two nodes:
 
 **Bluetooth Low Energy (BLE)** is used for camera-node-to-base-node communication.
 
-# 7. Zephyr RTOS Advanced Libraries
+# Zephyr RTOS Advanced Libraries
 
 | Library / Feature | Usage in Project |
 |---|---|
@@ -168,7 +168,7 @@ The system uses a **star topology** with two nodes:
 
 ---
 
-# 8. Equipment
+# Equipment
 
 | Item | Quantity | Purpose |
 |---|---|---|
@@ -180,7 +180,7 @@ The system uses a **star topology** with two nodes:
 | PC (development host) | 1 | Dashboard hosting, MediaPipe pipeline (if offloaded) |
 
 
-# 9. Task Allocation Timeline
+# Task Allocation Timeline
 - **Insert gantt chart**
 - Assign tasks to us
 

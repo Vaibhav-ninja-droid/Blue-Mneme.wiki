@@ -73,7 +73,18 @@ The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) witho
 
 ## Block Diagram of the System
 
-- **Insert here**
+```mermaid
+flowchart LR
+    A[Hand Gesture] --> B[Camera Module<br>ESP32-CAM / Arducam]
+    B --> C[Camera Node<br>XIAO nRF52840 + Zephyr RTOS]
+    C --> D[Gesture Detection / Classification]
+    D --> E[BLE NUS Gesture Packet]
+    E --> F[Base Node<br>XIAO nRF52840 + Zephyr RTOS]
+    F --> G[Audio Control Logic]
+    G --> H[Speaker / Audio Output]
+    F --> I[USB Serial / MQTT Bridge]
+    I --> J[Tago.io / Web Dashboard]
+```
 
 ## Top Level Software Flow Chart
 
@@ -89,7 +100,43 @@ The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) witho
 
 ## Message Protocol Diagram
 
-**Diagram of BLE packet?**
+The camera node sends compact gesture command packets to the base node using BLE NUS. Each packet represents the most recent recognised gesture and the control value associated with it.
+
+```mermaid
+sequenceDiagram
+    participant C as Camera Node
+    participant B as Base Node
+    participant P as PC Bridge
+    participant D as Dashboard
+
+    C->>C: Capture camera frame
+    C->>C: Detect and classify gesture
+    C->>B: BLE NUS packet: gesture_id, value, timestamp
+    B->>B: Decode gesture packet
+    B->>B: Apply audio effect
+    B->>P: Send gesture/audio state over USB serial
+    P->>D: Publish data to dashboard via MQTT
+```
+
+### BLE Gesture Packet Format
+
+| Field | Size | Example | Description |
+|---|---:|---|---|
+| Start byte | 1 byte | `0xAA` | Marks the beginning of a packet |
+| Gesture ID | 1 byte | `0x02` | Identifies the recognised gesture |
+| Parameter value | 1 byte | `75` | Audio control value, such as volume percentage |
+| Timestamp | 4 bytes | `123456` | Time of the gesture event in milliseconds |
+| Checksum | 1 byte | `0x5C` | Simple error detection value |
+
+### Example Gesture IDs
+
+| Gesture ID | Gesture | Audio Action |
+|---:|---|---|
+| `0x01` | Open palm | Play / enable audio |
+| `0x02` | Closed fist | Stop / mute audio |
+| `0x03` | Swipe up | Increase volume |
+| `0x04` | Swipe down | Decrease volume |
+| `0x05` | Pinch | Apply pitch/filter effect |
 
 ---
 
@@ -141,6 +188,35 @@ The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) witho
 **Integration:** The base node publishes gesture events and audio state to a local MQTT broker. The dashboard subscribes to these topics and renders: current gesture label, real-time audio waveform (pre- and post-effect), and historical gesture activity.
 
 ---
+# Algorithms Used
+
+## Gesture Recognition Algorithm
+
+The system uses a lightweight hand-gesture recognition pipeline. Camera frames are captured and reduced in resolution to lower processing cost. Hand landmarks are extracted using a hand-tracking pipeline such as MediaPipe Hands, which produces 21 hand keypoint coordinates. These keypoints are then processed using a rule-based classifier.
+
+The classifier checks features such as:
+
+- Number of extended fingers
+- Distance between fingertips and palm/wrist
+- Hand movement direction
+- Relative position of thumb and index finger
+- Change in gesture state over time
+
+Each recognised gesture is mapped to an audio control command.
+
+| Gesture | Detected Feature | Audio Action |
+|---|---|---|
+| Open palm | Five fingers extended | Play / enable audio |
+| Closed fist | No fingers extended | Stop / mute audio |
+| Swipe up | Upward hand motion | Increase volume |
+| Swipe down | Downward hand motion | Decrease volume |
+| Pinch | Thumb and index close together | Apply pitch/filter effect |
+
+## Latency and Filtering
+
+To avoid unstable gesture switching, the system can use a small smoothing window over the most recent classifications. A gesture is only accepted if it is detected consistently across multiple frames. This reduces false triggers while still keeping the system responsive enough to meet the latency KPI.
+
+---
 
 # Wireless Network Communications
 
@@ -164,15 +240,16 @@ The system uses a **star topology** with two nodes:
 | Expected data rate | ~1–5 packets/second (event-driven on gesture change) |
 | Range | ~5–10 metres indoor |
 
-**Tago.io Dashboard** receives data from the base node via the Tago.io MQTT broker over Wi-Fi. The base node publishes gesture events and audio parameter values to Tago.io, which renders them on a cloud-hosted dashboard.
+**The dashboard receives data through a PC bridge. The base node sends gesture and audio state data to the PC over USB serial. A Python bridge running on the PC then publishes this data to the Tago.io MQTT broker over Wi-Fi. This avoids requiring Wi-Fi support directly on the XIAO nRF52840 while still allowing the project to demonstrate IoT-style dashboard integration.
 
 | Parameter | Value |
 |---|---|
 | Platform | Tago.io |
-| Protocol | MQTT over Wi-Fi |
+| Local link | USB serial from base node to PC |
+| Internet link | MQTT over Wi-Fi from PC bridge to Tago.io |
 | Authentication | Tago.io device token |
 | Data | Gesture ID + audio parameter values as JSON payload |
-| Dashboard | Tago.io widgets (waveform display, gesture activity log) |
+| Dashboard | Tago.io widgets such as gesture log, current gesture display, and audio parameter graph |
 
 # Zephyr RTOS Advanced Libraries
 

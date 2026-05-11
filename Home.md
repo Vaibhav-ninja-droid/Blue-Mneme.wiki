@@ -148,12 +148,31 @@ The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) witho
 
 The system uses a **star topology** with two nodes:
 
-- **Camera Node** (peripheral): XIAO nRF52840 with camera — captures and classifies gestures, transmits commands
-- **Base Node** (central): XIAO nRF52840 or PC — receives BLE packets, drives audio and dashboard
+- **Camera Node** (peripheral): XIAO nRF52840 with camera — captures and classifies gestures, transmits commands over BLE NUS
+- **Base Node** (central): XIAO nRF52840 — receives BLE NUS data, drives audio output and forwards data to the Python dashboard
 
 ## Protocol
 
-**Bluetooth Low Energy (BLE)** is used for camera-node-to-base-node communication.
+**Bluetooth Low Energy (BLE) with Nordic UART Service (NUS)** is used for camera-node-to-base-node communication. NUS emulates a serial UART interface over BLE, providing a simple string/byte stream channel between nodes.
+
+| Parameter | Value |
+|---|---|
+| Protocol | BLE 5.0 with NUS profile |
+| Role | Peripheral (camera node) → Central (base node) |
+| TX/RX Characteristics | NUS TX (notify), NUS RX (write) |
+| Payload size | ~5–20 bytes per gesture packet (NUS frame) |
+| Expected data rate | ~1–5 packets/second (event-driven on gesture change) |
+| Range | ~5–10 metres indoor |
+
+**Tago.io Dashboard** receives data from the base node via the Tago.io MQTT broker over Wi-Fi. The base node publishes gesture events and audio parameter values to Tago.io, which renders them on a cloud-hosted dashboard.
+
+| Parameter | Value |
+|---|---|
+| Platform | Tago.io |
+| Protocol | MQTT over Wi-Fi |
+| Authentication | Tago.io device token |
+| Data | Gesture ID + audio parameter values as JSON payload |
+| Dashboard | Tago.io widgets (waveform display, gesture activity log) |
 
 # Zephyr RTOS Advanced Libraries
 
@@ -165,6 +184,7 @@ The system uses a **star topology** with two nodes:
 | **Zephyr Semaphores (`k_sem`)** | Synchronisation between the camera capture thread and the classification thread — ensures frames are not overwritten before processing is complete |
 | **Zephyr PWM API (`zephyr/drivers/pwm.h`)** | PWM-based audio signal generation on the base node for speaker output, allowing software-controlled frequency and duty cycle manipulation for audio effects |
 | **Zephyr SPI/I2C API** | Camera module interface for frame data transfer from the Arducam/ESP32-CAM to the nRF52840 |
+| **Zephyr MQTT client (`zephyr/net/mqtt.h`)** | Used on the base node to publish gesture event and audio parameter data to the Tago.io MQTT broker over Wi-Fi, enabling real-time cloud dashboard updates |
 
 ---
 

@@ -1,13 +1,14 @@
 # Blue-Mneme
-
 ## Long Title
-Camera-Based Smart Waste Classification and Sorting System
+Hand Gesture-Based Real-Time Audio Control System
 
 ## Short Title
 Blue-Mneme
 
 ## Project Topic
 A) Camera Topics
+
+---
 
 ## Project Overview
 
@@ -39,58 +40,90 @@ The motivation for this project is to explore embedded real-time vision systems,
 
 **Contribution Justification:**  
 
+---
+
 # 2. Deliverables and KPIs
-## Deliverable 1 - Real Time Gesture Detection
-**KPI**
-- >=85% Gesture recognition accuracy
+
+## Deliverable 1 - Real-Time Gesture Detection
+The system must reliably detect and classify at least 5 distinct hand gestures from live camera input.
+
+**KPI:** &ge 85% gesture recognition accuracy accross all 5 gesture classes under normal indoor lighting conditions.
+
 ## Deliverable 2 - Low Latency Audio Control
-**KPI**
-- <200ms Response delay
-## Deliverable 3 - Wireless Communication
-**KPI**
-- >=95% Packet success rate
+Detected gestures must translate to audible audio changes with minimal perceptible delay.
+
+**KPI:** End-to-end gesture-to-audio delay latency of <200ms measured from gesture onset to speaker output change. 
+
+## Deliverable 3 - Reliable BLE Wireless Communication
+The camera node must transmit gesture command packets to the base node over BLE without significant loss.
+
+**KPI:** &ge 95% packet delivery success rate under standard indoor operating range (~5 metres).
+
 ## Deliverable 4 - Dashboard Visualisation
-**KPI**
-- Updates within 1 second
+A web dashboard must display the current gesture state and real-time audio waveform (pre and post effect).
+
+**KPI:** Dashboard data refreshes within 1 second of a gesture event, with waveform visualisation updating continuously.
+
 ## Deliverable 5 - Stable Zephyr RTOS Multitasking
-**KPI**
-- 30+ minutes stable runtime
+The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) without crashes or deadlocks. 
+
+**KPI:** System maintains stable operation for a minimum of 30 continuous minutes during a live demo scenario.
 
 # 3. System Architecture
+
 ## Block Diagram of the System
+
+- **Insert here**
+
 ## Top Level Software Flow Chart
+
 **Examples below**
+
 **Camera Node**
+
 - Start → Initialise Camera → Capture Frame → Run Landmark Detection
 → Extract Keypoints → Classify Gesture → Package BLE Packet
 → Transmit via BLE → Wait for next frame → [Loop]
-**Camera Node**
+
+**Base Node**
+
 - Start → Initialise BLE → Listen for Packets → Receive Gesture Command
 → Map to Audio Effect → Apply Effect to Audio Stream
 → Push Update to Dashboard → [Loop]
+
 ## Message Protocol Diagram
+
 **Diagram of BLE packet?**
 
+---
+
 # 4. DIKW Pyramid Abstraction
+
 ## Data
 - Raw camera image frames
 - Hand position coordinates
 - Motion tracking data
 - Gesture timing information
+
 ## Information
 - Classified gesture type
 - DIrection and speed of movement
 - Audio control commands generated from gestures
+
 ## Knowledge
 - Mapping gestures to musical/audio functions
 - Identifying repeated user interaction patterns
 - Understanding how gestures affect sound manipulation
+
 ## Wisdom
 - Enables natural and expressive musical interaction
 - Demonstrates how embedded vision systems can replace traditional hardware controls
 - Encourages intuitive performance based human computer interaction
 
+---
+
 # 5. System Integration
+
 ## Camera / Vision Sensor
 
 **Sensor:** ESP32-CAM or Arducam connected to XIAO nRF52840 via SPI/I2C  
@@ -109,6 +142,8 @@ The motivation for this project is to explore embedded real-time vision systems,
 **Data:** Receives gesture events and audio parameter values via WebSocket or MQTT  
 **Integration:** The base node publishes gesture events and audio state to a local MQTT broker. The dashboard subscribes to these topics and renders: current gesture label, real-time audio waveform (pre- and post-effect), and historical gesture activity.
 
+---
+
 # 6. Wireless Network Communications
 
 ## Network Topology
@@ -124,6 +159,17 @@ The system uses a **star topology** with two nodes:
 
 # 7. Zephyr RTOS Advanced Libraries
 
+| Library / Feature | Usage in Project |
+|---|---|
+| **Zephyr BLE stack (`zephyr/bluetooth.h`)** | Full BLE peripheral role implementation on the camera node — GATT service definition, connection management, and notification-based gesture packet transmission to the central base node |
+| **Zephyr Kernel Threads (`k_thread`)** | Concurrent multithreading for camera capture, gesture classification, and BLE transmission tasks running as independent threads with defined stack sizes and priorities |
+| **Zephyr Work Queues (`k_work`)** | Deferred processing of gesture classification results from ISR context into a work queue, decoupling time-critical BLE ISRs from heavier classification logic |
+| **Zephyr Semaphores (`k_sem`)** | Synchronisation between the camera capture thread and the classification thread — ensures frames are not overwritten before processing is complete |
+| **Zephyr PWM API (`zephyr/drivers/pwm.h`)** | PWM-based audio signal generation on the base node for speaker output, allowing software-controlled frequency and duty cycle manipulation for audio effects |
+| **Zephyr SPI/I2C API** | Camera module interface for frame data transfer from the Arducam/ESP32-CAM to the nRF52840 |
+
+---
+
 # 8. Equipment
 
 | Item | Quantity | Purpose |
@@ -132,9 +178,11 @@ The system uses a **star topology** with two nodes:
 | Arducam Mini or ESP32-CAM | 1 | Image capture for gesture detection |
 | Speaker / audio output module | 1 | Audio actuator at base node |
 | USB cables | 2 | Power and programming |
-| Breadboard and jumper wires | 1 set | Prototyping connections |
+| Breadboard and jumper wires | 2 sets | Prototyping connections |
 | PC (development host) | 1 | Dashboard hosting, MediaPipe pipeline (if offloaded) |
 
 
 # 9. Task Allocation Timeline
+- **Insert gantt chart**
+- Assign tasks to us
 

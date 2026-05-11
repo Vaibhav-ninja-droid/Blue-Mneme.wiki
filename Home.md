@@ -81,9 +81,7 @@ The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) witho
 
 **Camera Node**
 
-- Start → Initialise Camera → Capture Frame → Run Landmark Detection
-→ Extract Keypoints → Classify Gesture → Package BLE Packet
-→ Transmit via BLE → Wait for next frame → [Loop]
+<img width="199" height="813" alt="CameraNode drawio" src="https://github.com/user-attachments/assets/ee5081c0-0717-4ee5-bfb7-4578f7b08c6d" />
 
 **Base Node**
 

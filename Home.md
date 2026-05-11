@@ -85,9 +85,7 @@ The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) witho
 
 **Base Node**
 
-- Start → Initialise BLE → Listen for Packets → Receive Gesture Command
-→ Map to Audio Effect → Apply Effect to Audio Stream
-→ Push Update to Dashboard → [Loop]
+<img width="169" height="713" alt="BaseNode drawio" src="https://github.com/user-attachments/assets/fe492c01-2457-4ee2-99df-33425511a043" />
 
 ## Message Protocol Diagram
 

@@ -96,15 +96,16 @@ The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) witho
 # 4. DIKW Pyramid Abstraction
 
 ## Data
-- Raw camera image frames
+- Raw camera image frames (15-25fps)
 - Hand position coordinates
 - Motion tracking data
-- Gesture timing information
+- BLE packet transmission timestamps
 
 ## Information
 - Classified gesture type
 - DIrection and speed of movement
-- Audio control commands generated from gestures
+- Audio control commands derived from gestures
+- Packet delivery statistics (success rate, latency)
 
 ## Knowledge
 - Mapping gestures to musical/audio functions
@@ -112,9 +113,10 @@ The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) witho
 - Understanding how gestures affect sound manipulation
 
 ## Wisdom
-- Enables natural and expressive musical interaction
-- Demonstrates how embedded vision systems can replace traditional hardware controls
-- Encourages intuitive performance based human computer interaction
+- Enables natural, expressive, and hardware-free musical interaction
+- Demonstrates that embedded vision systems can replace traditional physical controls (knobs, buttons, sliders)
+- Supports accessible and inclusive human-computer interaction for live performance
+- Illustrates the broader potential for gesture-driven IoT interfaces in creative domains
 
 ---
 

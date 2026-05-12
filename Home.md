@@ -33,9 +33,7 @@ The motivation for this project is to explore embedded real-time vision systems,
 # Team Members and Roles
 
 ## Vaibhav Rana
-**Role:**
 
-**Contribution Justification:**  
 
 
 ## Zach Adams

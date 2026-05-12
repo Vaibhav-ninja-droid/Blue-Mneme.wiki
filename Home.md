@@ -276,7 +276,7 @@ The system uses a **star topology** with two nodes:
 | Speaker / audio output module | 1 | Audio actuator at base node |
 | USB cables | 2 | Power and programming |
 | Breadboard and jumper wires | 2 sets | Prototyping connections |
-| PC (development host) | 1 | Dashboard hosting, MediaPipe pipeline (if offloaded) |
+| PC | 1 | Dashboard hosting |
 
 
 # Task Allocation Timeline

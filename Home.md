@@ -33,7 +33,7 @@ The motivation for this project is to explore embedded real-time vision systems,
 # Team Members and Roles
 
 ## Vaibhav Rana
-
+I am responsible for the Zephyr RTOS firmware development across both nodes, including BLE NUS configuration, inter-node communication, and audio output control via PWM. I will manage the low-level hardware integration between the camera module and the nRF52840, and ensure reliable packet delivery between the camera node and base node.
 
 
 ## Zach Adams

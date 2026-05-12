@@ -39,9 +39,8 @@ The motivation for this project is to explore embedded real-time vision systems,
 
 
 ## Zach Adams
-**Role:**
-
-**Contribution Justification:**  
+I am responsible for the computer vision pipeline on the camera node, including image capture, gesture feature extraction, and rule-based gesture classification. I will also develop and configure the Tago.io dashboard and the Python bridge that forwards gesture and audio data from the base node to the cloud.
+ 
 
 ---
 

@@ -280,6 +280,5 @@ The system uses a **star topology** with two nodes:
 
 
 # Task Allocation Timeline
-- **Insert gantt chart**
-- Assign tasks to us
+<img width="1291" height="481" alt="Online Gantt 20260512" src="https://github.com/user-attachments/assets/26d4e198-86e5-4bdb-a281-c10b7fa8a27c" />
 

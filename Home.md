@@ -135,6 +135,10 @@ sequenceDiagram
 | `0x03` | Swipe up | Increase volume |
 | `0x04` | Swipe down | Decrease volume |
 | `0x05` | Pinch | Apply pitch/filter effect |
+Frequency up
+Frequency down
+Reset filters
+x amount of preloaded sounds
 
 ---
 

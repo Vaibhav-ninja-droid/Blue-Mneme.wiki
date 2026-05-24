@@ -122,9 +122,8 @@ sequenceDiagram
 |---|---:|---|---|
 | Start byte | 1 byte | `0xAA` | Marks the beginning of a packet |
 | Gesture ID | 1 byte | `0x02` | Identifies the recognised gesture |
-| Parameter value | 1 byte | `75` | Audio control value, such as volume percentage |
-| Timestamp | 4 bytes | `123456` | Time of the gesture event in milliseconds |
-| Checksum | 1 byte | `0x5C` | Simple error detection value |
+| Timestamp | 2 bytes | `3456` | Time of the gesture event in milliseconds |
+| End byte | 1 byte | `0x5C` | Marks the end of a packet |
 
 ### Example Gesture IDs
 

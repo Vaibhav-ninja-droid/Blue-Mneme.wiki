@@ -129,23 +129,22 @@ sequenceDiagram
 
 | Gesture ID | Gesture | Audio Action |
 |---:|---|---|
-| `0x00` | Thumb Up | ? | 
-| `0x01` | Victory | ? | 
-| `0x02` | Closed fist | ? | 
-| `0x03` | Thumb Down | ? | 
-| `0x04` | ILoveYou | ? | 
-| `0x05` | Open palm | ? | 
-| `0x06` | Pointing Up | ? | 
-| `0x07` | Thumb Up (Left) + Thumb Up (Right) | ? | 
-| `0x08` | Open Palm (Left) + Closed Fist (Right) | ? | 
-| `0x09` | Victory (Left) + Thumb Up (Right) | ? | 
-| `0x10` | Closed Fist (Left) + Closed Fist (Right) | ? |
-| `0x11` | ? | Preloaded audio?? | 
-| `0x12` | ? | Preloaded audio?? | 
-| `0x13` | ? | Preloaded audio?? | 
-| `0x14` | ? | Preloaded audio?? | 
-| `0x15` | ? | Preloaded audio?? | 
-
+| `0x00` | Thumb Up | Default/other gesture sound: low beep pattern `150 Hz, pause, 150 Hz` |
+| `0x01` | Victory | Victory sound: two short `1000 Hz` beeps + LED pulse |
+| `0x02` | Closed fist | Closed fist sound: low `220 Hz` tone + LED matrix off |
+| `0x03` | Thumb Down | Swipe-down sound: descending tone pattern `880 → 660 → 550 → 440 Hz` + normal wave |
+| `0x04` | ILoveYou | Default/other gesture sound: low beep pattern `150 Hz, pause, 150 Hz` |
+| `0x05` | Open palm | Open-palm sound: ascending tone pattern `440 → 660 → 880 Hz` + normal wave |
+| `0x06` | Pointing Up | Swipe-up sound: ascending tone pattern `440 → 550 → 660 → 880 Hz` + fast wave |
+| `0x07` | Thumb Up (Left) + Thumb Up (Right) | Default/other gesture sound: low beep pattern `150 Hz, pause, 150 Hz` |
+| `0x08` | Open Palm (Left) + Closed Fist (Right) | Default/other gesture sound: low beep pattern `150 Hz, pause, 150 Hz` |
+| `0x09` | Victory (Left) + Thumb Up (Right) | Default/other gesture sound: low beep pattern `150 Hz, pause, 150 Hz` |
+| `0x10` | Closed Fist (Left) + Closed Fist (Right) | Default/other gesture sound: low beep pattern `150 Hz, pause, 150 Hz` |
+| `0x11` | Not currently assigned | Not supported by current base code; packet would be ignored as invalid gesture ID |
+| `0x12` | Not currently assigned | Not supported by current base code; packet would be ignored as invalid gesture ID |
+| `0x13` | Not currently assigned | Not supported by current base code; packet would be ignored as invalid gesture ID |
+| `0x14` | Not currently assigned | Not supported by current base code; packet would be ignored as invalid gesture ID |
+| `0x15` | Not currently assigned | Not supported by current base code; packet would be ignored as invalid gesture ID |
 ---
 
 # DIKW Pyramid Abstraction

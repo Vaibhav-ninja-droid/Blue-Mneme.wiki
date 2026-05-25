@@ -14,7 +14,7 @@ A) Camera Topics
 
 Blue-Mneme is a smart embedded gesture recognition system that uses a camera module to detect hand gestures and manipulate audio output in real time, inspired by the gesture-controlled performance style used by Imogen Heap and the Mi.Mu gloves project.
 
-The system uses an Arducam Mega 5MP camera connected to a Seeed Studio XIAO nRF52840 platform running Zephyr RTOS. The captured images are forwarded from the node to a PC over USB serial, where python will process the gestures using openCV and mediaPipe hands. This information is then forwarded to Tago.io via MQTT for real time dashboard visualisation of key statistics.
+The system uses an Arducam Mega 5MP camera connected to a Seeed Studio XIAO nRF52840 platform running Zephyr RTOS. The captured images are forwarded from the node to a PC over USB serial, where python processes the gestures using OpenCV and MediaPipe Hands. This information is then forwarded to Tago.io via MQTT for real time dashboard visualisation of key statistics.
 
 Detected gestures are mapped to audio effects such as:
 - Volume adjustment
@@ -23,7 +23,7 @@ Detected gestures are mapped to audio effects such as:
 - Playback control
 - Audio distortion/reverb effects
 
-Gesture command packets are transmitted wirelessly via BLE NUS from the camera node to the base node, which applies audio modifications through a connected speaker. The base node will also process this audio, turning it into an array to be displayed as an audiowave on an 8x32 LED matrix. 
+Gesture command packets are transmitted wirelessly via BLE NUS from the camera node to the base node, which applies audio modifications through a connected speaker. The base node also processes this audio into an array representation, which is displayed as an oscilloscope style waveform on an 8x32 LED matrix.
 
 The motivation for this project is to explore embedded real time vision systems, BLE wireless communication, and human-computer interaction through expressive gesture based audio control.
 
@@ -122,7 +122,7 @@ sequenceDiagram
 |---|---:|---|---|
 | Start byte | 1 byte | `0x66` | Marks the beginning of a packet |
 | Gesture ID | 1 byte | `0x02` | Identifies the recognised gesture |
-| Timestamp | 2 bytes | `0x02 0x56` | Time of the gesture event in milliseconds |
+| Timestamp | 2 bytes | `0x02 0x56` | Time from camera node processing (ms) |
 | End byte | 1 byte | `0x55` | Marks the end of a packet |
 
 ### Example Gesture IDs
@@ -179,24 +179,30 @@ sequenceDiagram
 
 ## Camera / Vision Sensor
 
-**Sensor:** ESP32-CAM or Arducam connected to XIAO nRF52840 via SPI/I2C  
-**Data Type:** RGB image frames at 15–25 fps
-**Integration:** The camera module captures frames continuously and passes them to the XIAO nRF52840 camera node for on-device processing. The camera node runs a lightweight computer vision pipeline that extracts key geometric features from each frame, such as finger positions, extension ratios, and hand shape. A rule-based classifier maps these features to one of 5 gesture classes. The resulting gesture command is packaged into a BLE NUS packet and transmitted to the base node, which applies the corresponding audio effect.
+**Sensor:** Arducam Mega 5MP connected to XIAO nRF52840 via SPI 
+**Data Type:** RGB image frames at 5-15 fps
+**Integration:** The camera module captures frames continuously and passes them to the XIAO nRF52840 camera node for transmission to the PC. The camera node runs a lightweight RTOS pipeline responsible only for frame capture and serial forwarding.
+The PC performs all gesture recognition using MediaPipe Hands and OpenCV. Landmark data is extracted and classified into gesture IDs. These are then transmitted to the base node via BLE NUS.
 
 ## Audio Actuator
 
-**Actuator:** Speaker connected to base node via PWM audio or USB audio interface  
+**Actuator:** Speaker connected to base node via PWM audio
 **Data Type:** Audio effect control commands (gesture ID + parameter value) received over BLE  
-**Integration:** The base node receives BLE packets from the camera node, decodes the gesture command, and applies the corresponding audio effect to the active audio stream using a software audio processing library. Effects include volume scaling, pitch shifting (via FFT), and filter modulation.
+**Integration:** The base node receives BLE packets from the camera node, decodes the gesture command, and applies the corresponding audio effect to the active audio stream
 
 ## LED Matrix (8x32)
-Visualise the audio waveform
+The LED matrix is implemented as an oscilloscope style waveform display, representing audio amplitude over time.
+- Audio signal is sampled at low frequency
+- Envelope is extracted (absolute amplitude)
+- Mapped across 32 columns
+- Vertical height corresponds to signal intensity
+This provides real time visual feedback of gesture driven audio changes.
 
 ## Web Dashboard
 
 **Interface:** Tago.io cloud dashboard  
-**Data:** Receives gesture events and audio parameter values via MQTT, published by a Python bridge running on a PC  
-**Integration:** The base node forwards gesture and audio state data to the PC over USB serial. A Python script on the PC reads this data and publishes it to the Tago.io MQTT broker over Wi-Fi. The Tago.io dashboard renders the current gesture label, audio parameter values, and historical gesture activity using Tago.io widgets.
+**Data:** Receives gesture events via MQTT, published by a Python bridge running on a PC  
+**Integration:** A python script on the PC processes gesture data and publishes it to the Tago.io MQTT broker over Wi-Fi.
 
 ---
 # Algorithms Used

@@ -14,7 +14,7 @@ A) Camera Topics
 
 Blue-Mneme is a smart embedded gesture recognition system that uses a camera module to detect hand gestures and manipulate audio output in real time, inspired by the gesture-controlled performance style used by Imogen Heap and the Mi.Mu gloves project.
 
-The system uses a camera module such as an ESP32-CAM or Arducam connected to a Seeed Studio XIAO nRF52840 platform running Zephyr RTOS. Hand gestures are captured and processed using lightweight image-processing or machine-learning algorithms. 
+The system uses an Arducam Mega 5MP camera connected to a Seeed Studio XIAO nRF52840 platform running Zephyr RTOS. The captured images are forwarded from the node to a PC over USB serial, where python will process the gestures using openCV and mediaPipe hands. This information is then forwarded to Tago.io via MQTT for real time dashboard visualisation of key statistics.
 
 Detected gestures are mapped to audio effects such as:
 - Volume adjustment
@@ -23,9 +23,9 @@ Detected gestures are mapped to audio effects such as:
 - Playback control
 - Audio distortion/reverb effects
 
-Gesture command packets are transmitted wirelessly via BLE NUS from the camera node to the base node, which applies audio modifications through a connected speaker. Gesture and audio state data is forwarded from the base node to a PC over USB serial, where a Python bridge publishes it to Tago.io via MQTT for real-time cloud dashboard visualisation.
+Gesture command packets are transmitted wirelessly via BLE NUS from the camera node to the base node, which applies audio modifications through a connected speaker. The base node will also process this audio, turning it into an array to be displayed as an audiowave on an 8x32 LED matrix. 
 
-The motivation for this project is to explore embedded real-time vision systems, BLE wireless communication, and human-computer interaction through expressive gesture-based audio control.
+The motivation for this project is to explore embedded real time vision systems, BLE wireless communication, and human-computer interaction through expressive gesture based audio control.
 
 
 ---
@@ -37,7 +37,7 @@ I am responsible for the Zephyr RTOS firmware development across both nodes, inc
 
 
 ## Zach Adams
-I am responsible for the computer vision pipeline on the camera node, including image capture, gesture feature extraction, and rule-based gesture classification. I will also develop and configure the Tago.io dashboard and the Python bridge that forwards gesture and audio data from the base node to the cloud.
+I am responsible for the computer vision pipeline on the camera node, including image capture, gesture feature extraction, and rule based gesture classification. I will also develop and configure the Tago.io dashboard and the Python bridge that forwards gesture and audio data from the base node to the cloud.
  
 
 ---
@@ -60,9 +60,9 @@ The camera node must transmit gesture command packets to the base node over BLE 
 **KPI:** &ge;95% packet delivery success rate under standard indoor operating range (~5 metres).
 
 ## Deliverable 4 - Dashboard Visualisation
-A web dashboard must display the current gesture state and real-time audio waveform (pre and post effect).
+A web dashboard must display the current gesture state.
 
-**KPI:** Dashboard data refreshes within 1 second of a gesture event, with waveform visualisation updating continuously.
+**KPI:** Dashboard data refreshes within 1 second of a gesture event.
 
 ## Deliverable 5 - Stable Zephyr RTOS Multitasking
 The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) without crashes or deadlocks. 
@@ -120,24 +120,31 @@ sequenceDiagram
 
 | Field | Size | Example | Description |
 |---|---:|---|---|
-| Start byte | 1 byte | `0xAA` | Marks the beginning of a packet |
+| Start byte | 1 byte | `0x66` | Marks the beginning of a packet |
 | Gesture ID | 1 byte | `0x02` | Identifies the recognised gesture |
-| Timestamp | 2 bytes | `3456` | Time of the gesture event in milliseconds |
-| End byte | 1 byte | `0x5C` | Marks the end of a packet |
+| Timestamp | 2 bytes | `0x02 0x56` | Time of the gesture event in milliseconds |
+| End byte | 1 byte | `0x55` | Marks the end of a packet |
 
 ### Example Gesture IDs
 
 | Gesture ID | Gesture | Audio Action |
 |---:|---|---|
-| `0x01` | Open palm | Play / enable audio |
-| `0x02` | Closed fist | Stop / mute audio |
-| `0x03` | Swipe up | Increase volume |
-| `0x04` | Swipe down | Decrease volume |
-| `0x05` | Pinch | Apply pitch/filter effect |
-Frequency up
-Frequency down
-Reset filters
-x amount of preloaded sounds
+| `0x00` | Thumb Up | ? | 
+| `0x01` | Victory | ? | 
+| `0x02` | Closed fist | ? | 
+| `0x03` | Thumb Down | ? | 
+| `0x04` | ILoveYou | ? | 
+| `0x05` | Open palm | ? | 
+| `0x06` | Pointing Up | ? | 
+| `0x07` | Thumb Up (Left) + Thumb Up (Right) | ? | 
+| `0x08` | Open Palm (Left) + Closed Fist (Right) | ? | 
+| `0x09` | Victory (Left) + Thumb Up (Right) | ? | 
+| `0x10` | Closed Fist (Left) + Closed Fist (Right) | ? |
+| `0x11` | ? | Preloaded audio?? | 
+| `0x12` | ? | Preloaded audio?? | 
+| `0x13` | ? | Preloaded audio?? | 
+| `0x14` | ? | Preloaded audio?? | 
+| `0x15` | ? | Preloaded audio?? | 
 
 ---
 
@@ -182,6 +189,9 @@ x amount of preloaded sounds
 **Data Type:** Audio effect control commands (gesture ID + parameter value) received over BLE  
 **Integration:** The base node receives BLE packets from the camera node, decodes the gesture command, and applies the corresponding audio effect to the active audio stream using a software audio processing library. Effects include volume scaling, pitch shifting (via FFT), and filter modulation.
 
+## LED Matrix (8x32)
+Visualise the audio waveform
+
 ## Web Dashboard
 
 **Interface:** Tago.io cloud dashboard  
@@ -190,28 +200,6 @@ x amount of preloaded sounds
 
 ---
 # Algorithms Used
-
-## Gesture Recognition Algorithm
-
-The system uses a lightweight hand-gesture recognition pipeline. Camera frames are captured and reduced in resolution to lower processing cost. Hand landmarks are extracted using a hand-tracking pipeline such as MediaPipe Hands, which produces 21 hand keypoint coordinates. These keypoints are then processed using a rule-based classifier.
-
-The classifier checks features such as:
-
-- Number of extended fingers
-- Distance between fingertips and palm/wrist
-- Hand movement direction
-- Relative position of thumb and index finger
-- Change in gesture state over time
-
-Each recognised gesture is mapped to an audio control command.
-
-| Gesture | Detected Feature | Audio Action |
-|---|---|---|
-| Open palm | Five fingers extended | Play / enable audio |
-| Closed fist | No fingers extended | Stop / mute audio |
-| Swipe up | Upward hand motion | Increase volume |
-| Swipe down | Downward hand motion | Decrease volume |
-| Pinch | Thumb and index close together | Apply pitch/filter effect |
 
 ## Latency and Filtering
 
@@ -225,8 +213,8 @@ To avoid unstable gesture switching, the system can use a small smoothing window
 
 The system uses a **star topology** with two nodes:
 
-- **Camera Node** (peripheral): XIAO nRF52840 with camera — captures and classifies gestures, transmits commands over BLE NUS
-- **Base Node** (central): XIAO nRF52840 — receives BLE NUS data, drives audio output and forwards data to the Python dashboard
+- **Camera Node** (peripheral): XIAO nRF52840 with camera captures and classifies gestures, transmits commands over BLE NUS
+- **Base Node** (central): XIAO nRF52840 receives BLE NUS data, drives audio output and outputs the audio waveform on an LED matrix
 
 ## Protocol
 
@@ -256,14 +244,8 @@ The system uses a **star topology** with two nodes:
 
 | Library / Feature | Usage in Project |
 |---|---|
-| **Zephyr BLE stack (`zephyr/bluetooth.h`)** | Full BLE peripheral role implementation on the camera node — GATT service definition, connection management, and notification-based gesture packet transmission to the central base node |
-| **Zephyr Kernel Threads (`k_thread`)** | Concurrent multithreading for camera capture, gesture classification, and BLE transmission tasks running as independent threads with defined stack sizes and priorities |
-| **Zephyr Work Queues (`k_work`)** | Deferred processing of gesture classification results from ISR context into a work queue, decoupling time-critical BLE ISRs from heavier classification logic |
-| **Zephyr Semaphores (`k_sem`)** | Synchronisation between the camera capture thread and the classification thread — ensures frames are not overwritten before processing is complete |
 | **Zephyr PWM API (`zephyr/drivers/pwm.h`)** | PWM-based audio signal generation on the base node for speaker output, allowing software-controlled frequency and duty cycle manipulation for audio effects |
-| **Zephyr SPI/I2C API** | Camera module interface for frame data transfer from the Arducam/ESP32-CAM to the nRF52840 |
-| **Zephyr MQTT client (`zephyr/net/mqtt.h`)** | Used on the base node to publish gesture event and audio parameter data to the Tago.io MQTT broker over Wi-Fi, enabling real-time cloud dashboard updates |
-| **Zephyr BLE NUS (`bluetooth/services/nus.h`)** | Nordic UART Service used as the communication channel between camera node (peripheral, NUS TX) and base node (central, NUS RX) — provides a reliable byte-stream interface over BLE without needing a custom GATT profile |
+| **Zephyr SPI API** | Camera module interface for frame data transfer from the Arducam/ESP32-CAM to the nRF52840 |
 
 
 ---
@@ -273,8 +255,8 @@ The system uses a **star topology** with two nodes:
 | Item | Quantity | Purpose |
 |---|---|---|
 | Seeed Studio XIAO nRF52840 | 2 | Camera node MCU and base node MCU |
-| Arducam Mini or ESP32-CAM | 1 | Image capture for gesture detection |
-| Speaker / audio output module | 1 | Audio actuator at base node |
+| Arducam Mega 5MP | 1 | Image capture for gesture detection |
+| Analog Speaker | 1 | Audio actuator at base node |
 | USB cables | 2 | Power and programming |
 | Breadboard and jumper wires | 2 sets | Prototyping connections |
 | PC | 1 | Dashboard hosting |

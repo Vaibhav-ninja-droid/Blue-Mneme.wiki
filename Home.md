@@ -101,21 +101,50 @@ flowchart LR
 The camera node sends compact gesture command packets to the base node using BLE NUS. Each packet represents the most recent recognised gesture and the control value associated with it.
 
 ```mermaid
-sequenceDiagram
-    participant C as Camera Node
-    participant B as Base Node
-    participant P as PC Bridge
-    participant D as Dashboard
+flowchart LR
+    subgraph CameraNode["Camera Node / Mobile Node"]
+        CAM["Arducam Camera"]
+        UART_TX["UART Frame Streamer<br/>Header + JPEG Payload + Footer"]
+        UART_RX["UART Gesture Receiver"]
+        BLE_ADV["BLE NUS Peripheral<br/>Advertises as zv_mp"]
+        BLE_PKT["Build Gesture Packet<br/>[0x66][gesture_id][latency][0x55]"]
+    end
 
-    C->>C: Capture camera frame
-    C->>C: Detect and classify gesture
-    C->>B: BLE NUS packet: gesture_id, value, timestamp
-    B->>B: Decode gesture packet
-    B->>B: Apply audio effect
-    B->>P: Send gesture/audio state over USB serial
-    P->>D: Publish data to dashboard via MQTT
+    subgraph PCBridge["PC Bridge / Python Application"]
+        FRAME_RX["Read JPEG Frames over Serial"]
+        DECODE["Decode JPEG with OpenCV"]
+        MP["MediaPipe Gesture Recognition"]
+        COMBO["Gesture Combination Mapping<br/>Left + Right hand to gesture_id"]
+        TAGO["TagoIO Dashboard Upload<br/>FPS, throughput, gestures"]
+    end
+
+    subgraph BaseNode["Base Node"]
+        BLE_SCAN["BLE Scanner<br/>Find target name: zv_mp"]
+        NUS_CLIENT["BLE NUS Client<br/>Subscribe to notifications"]
+        PARSER["Parse 5-byte Gesture Packet"]
+        LATENCY["Calculate Total Latency<br/>camera latency + base latency"]
+        AUDIO["PWM Audio Output"]
+        LED["LED Matrix Visualisation<br/>Wave / Fast Wave / Pulse / Off"]
+    end
+
+    CAM --> UART_TX
+    UART_TX -- "JPEG frame over USB serial" --> FRAME_RX
+    FRAME_RX --> DECODE
+    DECODE --> MP
+    MP --> COMBO
+    COMBO -- "gesture_id byte over USB serial" --> UART_RX
+    COMBO --> TAGO
+
+    UART_RX --> BLE_PKT
+    BLE_PKT -- "BLE NUS notification" --> NUS_CLIENT
+
+    BLE_ADV -. "advertises name + NUS UUID" .-> BLE_SCAN
+    BLE_SCAN --> NUS_CLIENT
+    NUS_CLIENT --> PARSER
+    PARSER --> LATENCY
+    LATENCY --> AUDIO
+    LATENCY --> LED
 ```
-
 ### BLE Gesture Packet Format
 
 | Field | Size | Example | Description |

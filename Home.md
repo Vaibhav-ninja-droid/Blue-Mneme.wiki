@@ -75,15 +75,23 @@ The Zephyr RTOS firmware must manage concurrent tasks (BLE, audio, sensor) witho
 
 ```mermaid
 flowchart LR
-    A[Hand Gesture] --> B[Camera Module<br>ESP32-CAM / Arducam]
-    B --> C[Camera Node<br>XIAO nRF52840 + Zephyr RTOS]
-    C --> D[Gesture Detection / Classification]
-    D --> E[BLE NUS Gesture Packet]
-    E --> F[Base Node<br>XIAO nRF52840 + Zephyr RTOS]
-    F --> G[Audio Control Logic]
-    G --> H[Speaker / Audio Output]
-    F --> I[USB Serial / MQTT Bridge]
-    I --> J[Tago.io / Web Dashboard]
+    A[Hand Gesture] --> B[Arducam Camera]
+    B --> C[Camera Node<br>XIAO nRF52840 + Zephyr]
+
+    C -->|USB Serial<br>JPEG Frames| D[PC Bridge<br>Python Application]
+
+    D --> E[OpenCV Frame Decode]
+    E --> F[MediaPipe Gesture Recognition]
+    F --> G[Gesture ID Mapping]
+
+    G -->|USB Serial<br>Gesture ID| C
+
+    C -->|BLE NUS<br>Gesture ID + Latency| H[Base Node<br>XIAO nRF52840 + Zephyr]
+
+    H --> I[PWM Audio Output<br>Speaker]
+    H --> J[LED Matrix Output<br>Wave Visualisation]
+
+    D --> K[Tago.io Dashboard<br>Telemetry]
 ```
 
 ## Top Level Software Flow Chart
